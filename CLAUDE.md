@@ -6,6 +6,8 @@ REST API for a personal list of books, movies, series and games. Express 5, Pris
 
 - `PRD.md`: read before you add or change an endpoint, a validation rule, or anything about status, rating, completion date, sessions or item ownership. It holds the product rules and the open questions.
 - `ROADMAP.md`: read before you start a new task or when the user asks what to do next. It lists the planned tasks in priority order.
+- `specs/`: read the feature's spec before you build or change that feature. One file per feature: what done means, edge cases, scope and open questions.
+- `docs/openapi.yaml`: the OpenAPI description served at `/docs`. When an endpoint changes, update `docs/openapi.yaml` in the same change. `src/docs/openapi.test.ts` fails when the endpoints in the code and in this file differ.
 
 ## Checks
 
@@ -37,6 +39,10 @@ Add to the existing helpers and schemas before you write new ones.
 - Request schemas use `z.strictObject`, so unknown body fields are a 400.
 - Relative imports end in `.ts`. Generated Prisma code is imported from `generated/prisma/*.ts`.
 - Tests sit next to the code as `*.test.ts`: route tests with `supertest` agents, pure rules as unit tests.
+
+## Git
+
+- Work on the `main` branch only. Do not create other branches.
 
 ## Pitfalls
 
