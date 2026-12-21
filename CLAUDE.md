@@ -40,6 +40,10 @@ Add to the existing helpers and schemas before you write new ones.
 - Relative imports end in `.ts`. Generated Prisma code is imported from `generated/prisma/*.ts`.
 - Tests sit next to the code as `*.test.ts`: route tests with `supertest` agents, pure rules as unit tests.
 
+## Git
+
+- Work on the `main` branch only. Do not create other branches.
+
 ## Pitfalls
 
 - **Wrong Node**: Homebrew Node 25 comes first in `PATH`, and `.npmrc` has `engine-strict=true`, so `npm install` fails with `EBADENGINE`. In the agent shell, `nvm use` does not fix this. Prefix commands with `PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$PATH"` and confirm `node -v` prints v24.
