@@ -1,10 +1,10 @@
 # Spec: sort the list by rating
 
-ROADMAP task: "sort the list by rating". Status: in progress.
+ROADMAP task: "sort the list by rating". Status: built.
 
 ## Goal
 
-A user sees their best-rated items first. `GET /media` keeps newest first as the default order, and the client can ask for rating order instead (PRD, Planned 2).
+A user sees their best-rated items first. `GET /media` keeps newest first as the default order, and the client can ask for rating order instead (PRD rule 21).
 
 ## Done when
 
@@ -35,7 +35,7 @@ A user sees their best-rated items first. `GET /media` keeps newest first as the
 ## Out of scope
 
 - Reverse order (lowest rating first) and any other `sort` value.
-- A required rating for completed items (PRD, Planned 3). That is a separate change.
+- A required rating for completed items (PRD, Planned 2). That is a separate change.
 - The type filter (ROADMAP task "filter the list by type").
 - A `sort` field in the response.
 

@@ -161,6 +161,89 @@ describe("GET /media", () => {
   });
 });
 
+describe("GET /media?sort", () => {
+  beforeEach(async () => {
+    // Created in this order, so "Hades" is the newest.
+    await agent
+      .post("/media")
+      .send({ title: "Dune", type: "book", status: "completed", rating: 5 });
+    await agent.post("/media").send({ title: "Alien", type: "movie" });
+    await agent
+      .post("/media")
+      .send({ title: "Lost", type: "series", status: "completed", rating: 3 });
+    await agent
+      .post("/media")
+      .send({ title: "Tetris", type: "game", status: "completed" });
+    await agent
+      .post("/media")
+      .send({ title: "Hades", type: "game", status: "completed", rating: 5 });
+  });
+
+  function titles(res: request.Response): string[] {
+    const body = res.body as { items: { title: string }[] };
+    return body.items.map((item) => item.title);
+  }
+
+  it("lists by rating, unrated last, ties newest first", async () => {
+    const res = await agent.get("/media?sort=rating");
+
+    expect(res.status).toBe(200);
+    expect(titles(res)).toEqual(["Hades", "Dune", "Lost", "Tetris", "Alien"]);
+  });
+
+  it("lists newest first with sort=newest, the same as the default", async () => {
+    const byDefault = await agent.get("/media");
+    const newest = await agent.get("/media?sort=newest");
+
+    expect(titles(newest)).toEqual([
+      "Hades",
+      "Tetris",
+      "Lost",
+      "Alien",
+      "Dune",
+    ]);
+    expect(titles(newest)).toEqual(titles(byDefault));
+  });
+
+  it("combines sort with the status filter", async () => {
+    const res = await agent.get("/media?status=completed&sort=rating");
+
+    expect(titles(res)).toEqual(["Hades", "Dune", "Lost", "Tetris"]);
+  });
+
+  it("gives the newest order for a status without ratings", async () => {
+    await agent.post("/media").send({ title: "Halo", type: "game" });
+
+    const res = await agent.get("/media?status=planned&sort=rating");
+
+    expect(res.status).toBe(200);
+    expect(titles(res)).toEqual(["Halo", "Alien"]);
+  });
+
+  it("pages through the sorted list with unchanged totals", async () => {
+    const first = await agent.get("/media?sort=rating&perPage=2&page=1");
+    const second = await agent.get("/media?sort=rating&perPage=2&page=2");
+    const newest = await agent.get("/media?sort=newest&perPage=2&page=2");
+
+    expect(titles(first)).toEqual(["Hades", "Dune"]);
+    expect(titles(second)).toEqual(["Lost", "Tetris"]);
+    expect(second.body).toMatchObject({ totalItems: 5, totalPages: 3 });
+    expect(newest.body).toMatchObject({ totalItems: 5, totalPages: 3 });
+  });
+
+  it.each([
+    ["an unknown value", "sort=title"],
+    ["a value in another case", "sort=RATING"],
+    ["an empty value", "sort="],
+    ["a repeated parameter", "sort=rating&sort=newest"],
+  ])("rejects %s", async (_name, query) => {
+    const res = await agent.get(`/media?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("errors.sort");
+  });
+});
+
 describe("another user's items", () => {
   beforeEach(async () => {
     const otherAgent = request.agent(app);

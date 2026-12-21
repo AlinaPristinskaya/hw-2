@@ -167,7 +167,9 @@ paths:
       tags: [media]
       summary: List the current user's items
       description: |
-        Returns the current user's items, newest first, one page at a time.
+        Returns the current user's items, one page at a time. The list is
+        sorted first, then cut into pages. `sort` does not change
+        `totalItems` or `totalPages`.
       security:
         - sessionCookie: []
       parameters:
@@ -176,6 +178,20 @@ paths:
           description: Only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sort
+          in: query
+          description: |
+            Order of the list:
+
+            - `newest`: newest first.
+            - `rating`: highest rating first, items without a rating last,
+              items with the same rating (or none) newest first.
+
+            Any other value, an empty value or a repeated parameter is a 400.
+          schema:
+            type: string
+            enum: [newest, rating]
+            default: newest
         - name: page
           in: query
           description: Page number, from 1.
