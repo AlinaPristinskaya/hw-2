@@ -1,6 +1,6 @@
 # Spec: API documentation page
 
-ROADMAP task: "API documentation". Status: agreed with the owner, not built.
+ROADMAP task: "API documentation". Status: built.
 
 ## Goal
 
@@ -38,10 +38,16 @@ A client of the API can learn every endpoint and try it from a browser, without 
 - Access control for `/docs` and `/docs/openapi.yaml`.
 - Any change to the behaviour of existing endpoints.
 
+## Decisions
+
+The owner answered the open questions:
+
+1. The descriptions on the page are in English.
+2. The page warns that Try it out changes real data, at the top of the description.
+3. The 500 response `{ "message": "Internal server error" }` is described once and listed for each endpoint.
+4. `POST /auth/register` has a prefilled example: `new-user@example.com` / `password123`.
+5. `/docs` and `/docs/` return the page. The files the page loads are served under `/docs/`. Any other path under `/docs` returns 404 `Route not found`.
+
 ## Open questions
 
-1. Language of the descriptions on the page: English, like the rest of the project docs?
-2. Does the page warn the user that Try it out changes real data?
-3. Does the description include the 500 response `{ "message": "Internal server error" }` for each endpoint?
-4. Does `POST /auth/register` get a prefilled example too, and with which values?
-5. What do `/docs/` (trailing slash) and other paths under `/docs` return: the page, a redirect, or 404 `Route not found`?
+None right now.
