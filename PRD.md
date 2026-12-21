@@ -19,7 +19,7 @@ There is no frontend. Clients call the API with `curl` or another HTTP client.
 - **Accounts**: register with email and password, log in, log out, read the current user (`/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`).
 - **Sessions**: a login sets an HTTP-only session cookie that is valid for 7 days.
 - **Media items**: create, read one, update, delete (`/media`, `/media/:id`).
-- **List**: the user's items, newest first or by rating, with a status filter and pagination (`page`, `perPage`, `totalItems`, `totalPages`).
+- **List**: the user's items, newest first or by rating, with status and type filters and pagination (`page`, `perPage`, `totalItems`, `totalPages`).
 - **Completion tracking**: the API sets and clears the completion date and keeps the rating consistent with the status.
 
 ## Business rules
@@ -50,13 +50,13 @@ There is no frontend. Clients call the API with `curl` or another HTTP client.
 19. The list is sorted newest first by default. Default page size is 20, maximum 100.
 20. Deleting a user deletes their sessions and items.
 21. The list can be sorted by rating (`sort=rating`): highest rating first, items without a rating last, items with the same rating newest first. `sort=newest` is the default. Any other value, an empty value or a repeated `sort` is a 400.
+22. The list can be filtered by one or more types (`type=book&type=movie`). Without `type`, the list holds items of all types. A repeated type counts once. An unknown value, a value in another case or an empty value is a 400, also among valid values. `totalItems` and `totalPages` count only the filtered items. The filter combines with `status`, `sort` and pagination.
 
 ## Planned
 
 Not built yet. The owner asked for these.
 
-1. The list can be filtered by type.
-2. A completed item must have a rating. Creating a completed item or changing an item to completed without a rating is a 400. This replaces the current behaviour, where the rating is optional. When this change ships, completed items already stored without a rating move back to `in_progress`, and their completion date is cleared.
+1. A completed item must have a rating. Creating a completed item or changing an item to completed without a rating is a 400. This replaces the current behaviour, where the rating is optional. When this change ships, completed items already stored without a rating move back to `in_progress`, and their completion date is cleared.
 
 ## Decisions
 

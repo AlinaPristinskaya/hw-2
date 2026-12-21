@@ -244,6 +244,136 @@ describe("GET /media?sort", () => {
   });
 });
 
+describe("GET /media?type", () => {
+  beforeEach(async () => {
+    // Created in this order, so "Heat" is the newest.
+    await agent
+      .post("/media")
+      .send({ title: "Dune", type: "book", status: "completed", rating: 5 });
+    await agent.post("/media").send({ title: "Alien", type: "movie" });
+    await agent
+      .post("/media")
+      .send({ title: "Lost", type: "series", status: "completed", rating: 3 });
+    await agent.post("/media").send({ title: "Hades", type: "game" });
+    await agent.post("/media").send({
+      title: "Solaris",
+      type: "book",
+      status: "completed",
+      rating: 4,
+    });
+    await agent
+      .post("/media")
+      .send({ title: "Heat", type: "movie", status: "completed", rating: 2 });
+  });
+
+  function titles(res: request.Response): string[] {
+    const body = res.body as { items: { title: string }[] };
+    return body.items.map((item) => item.title);
+  }
+
+  it("lists only items of one type", async () => {
+    const res = await agent.get("/media?type=book");
+
+    expect(res.status).toBe(200);
+    expect(titles(res)).toEqual(["Solaris", "Dune"]);
+    expect(res.body).toMatchObject({ totalItems: 2, totalPages: 1 });
+  });
+
+  it("lists only items of several types", async () => {
+    const res = await agent.get("/media?type=book&type=movie");
+
+    expect(res.status).toBe(200);
+    expect(titles(res)).toEqual(["Heat", "Solaris", "Alien", "Dune"]);
+  });
+
+  it("lists items of all types without type", async () => {
+    const res = await agent.get("/media");
+
+    expect(titles(res)).toEqual([
+      "Heat",
+      "Solaris",
+      "Hades",
+      "Lost",
+      "Alien",
+      "Dune",
+    ]);
+  });
+
+  it("counts only the filtered items in the totals", async () => {
+    const res = await agent.get("/media?type=book&type=movie&perPage=3");
+
+    expect(titles(res)).toEqual(["Heat", "Solaris", "Alien"]);
+    expect(res.body).toMatchObject({ totalItems: 4, totalPages: 2 });
+  });
+
+  it("combines type with status, sort and pages", async () => {
+    const res = await agent.get(
+      "/media?type=book&type=movie&status=completed&sort=rating&perPage=2&page=2",
+    );
+
+    expect(res.status).toBe(200);
+    expect(titles(res)).toEqual(["Heat"]);
+    expect(res.body).toMatchObject({
+      page: 2,
+      perPage: 2,
+      totalItems: 3,
+      totalPages: 2,
+    });
+  });
+
+  it("returns an empty page when no item matches", async () => {
+    const res = await agent.get("/media?type=series&status=planned");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      items: [],
+      page: 1,
+      perPage: 20,
+      totalItems: 0,
+      totalPages: 0,
+    });
+  });
+
+  it("returns an empty page past the end", async () => {
+    const res = await agent.get("/media?type=book&page=5");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ items: [], totalItems: 2, totalPages: 1 });
+  });
+
+  it("gives the same answer for a repeated type as for one type", async () => {
+    const once = await agent.get("/media?type=book");
+    const twice = await agent.get("/media?type=book&type=book");
+
+    expect(twice.status).toBe(200);
+    expect(twice.body).toEqual(once.body);
+  });
+
+  it("leaves out another user's items of the same type", async () => {
+    const otherAgent = request.agent(app);
+    await otherAgent
+      .post("/auth/register")
+      .send({ email: "other@example.com", password: "password123" });
+    await otherAgent.post("/media").send({ title: "Emma", type: "book" });
+
+    const res = await agent.get("/media?type=book");
+
+    expect(titles(res)).toEqual(["Solaris", "Dune"]);
+  });
+
+  it.each([
+    ["an unknown value", "type=comic"],
+    ["a value in another case", "type=BOOK"],
+    ["an empty value", "type="],
+    ["an invalid value among valid ones", "type=book&type=comic"],
+  ])("rejects %s", async (_name, query) => {
+    const res = await agent.get(`/media?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("errors.type");
+  });
+});
+
 describe("another user's items", () => {
   beforeEach(async () => {
     const otherAgent = request.agent(app);

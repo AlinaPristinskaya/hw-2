@@ -168,8 +168,9 @@ paths:
       summary: List the current user's items
       description: |
         Returns the current user's items, one page at a time. The list is
-        sorted first, then cut into pages. `sort` does not change
-        `totalItems` or `totalPages`.
+        filtered and sorted first, then cut into pages. `totalItems` and
+        `totalPages` count only the filtered items. `sort` does not change
+        them.
       security:
         - sessionCookie: []
       parameters:
@@ -178,6 +179,21 @@ paths:
           description: Only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: type
+          in: query
+          description: |
+            Only items of these types. Repeat the parameter for several
+            types, such as `type=book&type=movie`. Without `type`, the list
+            holds items of all types. A repeated type counts once.
+
+            An unknown value, a value in another case or an empty value is a
+            400, also when the other values are valid.
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/MediaType"
         - name: sort
           in: query
           description: |

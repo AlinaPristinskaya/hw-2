@@ -30,8 +30,15 @@ export const updateMediaSchema = z
 
 export const mediaSortSchema = z.enum(["newest", "rating"]);
 
+// One `type` arrives as a string, a repeated `type` as an array.
+const mediaTypeListSchema = z.preprocess(
+  (value) => (typeof value === "string" ? [value] : value),
+  z.array(mediaTypeSchema),
+);
+
 export const listMediaQuerySchema = z.object({
   status: mediaStatusSchema.optional(),
+  type: mediaTypeListSchema.optional(),
   sort: mediaSortSchema.default("newest"),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(20),
@@ -41,6 +48,7 @@ export const mediaIdParamsSchema = z.object({
   id: z.coerce.number().int().min(1).max(2147483647),
 });
 
+export type MediaTypeValue = z.infer<typeof mediaTypeSchema>;
 export type MediaStatusValue = z.infer<typeof mediaStatusSchema>;
 export type MediaSortValue = z.infer<typeof mediaSortSchema>;
 export type CreateMediaInput = z.infer<typeof createMediaSchema>;
